@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>念影 3D · EchoSoul 3D Avatar — 临终关怀与亲情陪伴 3D 数字人</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --card: rgba(30, 41, 59, 0.65);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --warm: #f59e0b;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+    }
+    .logo-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.2));
+      border: 1px solid rgba(56,189,248,0.35);
+      color: var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: 14px;
+    }
+    .nav-links a { color: var(--muted); transition: color 0.15s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      padding: 96px 0 76px;
+      text-align: center;
+      background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
+                  radial-gradient(ellipse 60% 45% at 80% 20%, rgba(129, 140, 248, 0.12), transparent 65%);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.18;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #c7d2fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      max-width: 720px;
+      margin: 0 auto 34px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 28px rgba(56, 189, 248, 0.28);
+    }
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Metrics strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .metric-val {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .metric-lbl {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    .sec-head {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+    .sec-head h2 {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .sec-head p {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 15px;
+    }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: rgba(56, 189, 248, 0.4); }
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Interactive UI Mockup Showcase */
+    .mockup-frame {
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+    .mockup-topbar {
+      height: 42px;
+      background: #111827;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: 440px;
+    }
+    .mock-left {
+      background: #111827;
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mock-box {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+    }
+    .mock-box strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .mock-right {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 42%, #1e293b 0%, #090e1a 72%);
+      padding: 18px;
+    }
+    .mock-stage-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .avatar-orb {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #38bdf8, #4f46e5 65%, #0f172a 100%);
+      box-shadow: 0 0 60px rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 58px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+    }
+    .mock-bottom {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .pill-live {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Pipeline Steps */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+    }
+    .step-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 8px;
+    }
+    .step-card h4 { font-size: 16px; margin-bottom: 8px; }
+    .step-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Code Block */
+    pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 860px) {
+      .metrics, .grid-3, .pipeline, .mockup-body {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <div class="logo">
+        <span>念影 3D · EchoSoul</span>
+        <span class="logo-badge">Open Source</span>
+      </div>
+      <div class="nav-links">
+        <a href="#features">核心功能</a>
+        <a href="#ui-design">界面设计</a>
+        <a href="#pipeline">技术链路</a>
+        <a href="#quickstart">快速部署</a>
+        <a href="#vision">临终关怀与 XR</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">🕊️ 面向临终关怀、亲情陪伴与数字留念的开源 3D 对话系统</div>
+      <h1>一张照片，十秒声音<br/>让思念成为可对话的立体存在</h1>
+      <p class="hero-sub">
+        基于 <strong>LAM 3D 高斯重建</strong>、<strong>F5-TTS 零样本声音克隆</strong>、<strong>SenseVoice 语音识别</strong>与 <strong>DeepSeek 对话引擎</strong>，在浏览器端实现免手操自然语音对话与 360° 立体头像渲染，并原生兼容 Pico / Apple Vision Pro 空间计算演进。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#quickstart">🚀 快速部署运行</a>
+        <a class="btn btn-ghost" href="#ui-design">🎨 查看网页界面设计</a>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-val">1 张照片</div>
+          <div class="metric-lbl">手机旧照或摄像头直拍即可建 3D</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">5~10 秒</div>
+          <div class="metric-lbl">现场录音零样本克隆亲人音色</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">~2.7 秒</div>
+          <div class="metric-lbl">端到端语音识别+思考+克隆回复</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">360° WebGL</div>
+          <div class="metric-lbl">浏览器实时渲染 + ARKit 52 表情驱动</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <div class="sec-head">
+        <h2>六大核心功能</h2>
+        <p>专为低门槛家庭采集与自然情感陪伴而设计的全栈开源方案</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">📷</div>
+          <h3>照片上传 &amp; 摄像头直拍</h3>
+          <p>支持直接上传亲人旧照，或调用电脑摄像头配合椭圆人脸对齐引导框现场拍照，自动居中裁剪为标准人像。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧊</div>
+          <h3>单图 3D 高斯立体重建</h3>
+          <p>调用 LAM-20K 生成逼真 3D Gaussian Splatting 头像，通过 Blender 自动绑定 ARKit 52 维表情骨骼并导出 7MB 轻量化资产。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎙️</div>
+          <h3>10 秒零样本声音克隆</h3>
+          <p>现场录一段 5~10 秒语音，SenseVoice 自动转写参考文本，F5-TTS 零样本克隆原声，让 3D 头像用亲人自己的声音说话。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💬</div>
+          <h3>全自动 VAD 免手操对话</h3>
+          <p>点击一次开启自然对话后，开口自动录制、停顿约 1 秒自动回复、播放时防回声静音、说完自动继续听下一句，零点击负担。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔄</div>
+          <h3>360° 立体旋转与口型同步</h3>
+          <p>自研 WebGL 轨道相机支持左键 360° 旋转、滚轮缩放与双击复位；30FPS 音频同步口型与自然眨眼微表情告别僵硬感。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧠</div>
+          <h3>亲情记忆与人设注入</h3>
+          <p>支持随时编辑角色称呼、性格、口头禅与家庭回忆，结合 DeepSeek 生成温暖、口语化、克制且贴近生活的日常陪伴对话。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ui-design" style="background: rgba(15, 23, 42, 0.45); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="sec-head">
+        <h2>网页端界面设计（左右分栏沉浸式工作台）</h2>
+        <p>左侧完成“照片采集 → 声音克隆 → 记忆设定”，右侧专注 3D 立体陪伴与全自动语音聊天</p>
+      </div>
+
+      <div class="mockup-frame">
+        <div class="mockup-topbar">
+          <div class="dots">
+            <i style="background:#f87171;"></i>
+            <i style="background:#fbbf24;"></i>
+            <i style="background:#34d399;"></i>
+          </div>
+          <span>http://localhost:8000 — 三维立体亲情陪伴头像 Demo（实机运行效果）</span>
+          <span style="color: var(--green);">● 3D引擎 · ● 语音识别 · ● 声音克隆</span>
+        </div>
+        <img src="./assets/demo_screenshot.jpg" alt="EchoSoul 3D Avatar 系统效果截图" style="width: 100%; display: block;" />
+      </div>
+    </div>
+  </section>
+
+  <section id="pipeline">
+    <div class="container">
+      <div class="sec-head">
+        <h2>端到端技术链路</h2>
+        <p>双卡并行解耦设计：3D 资产离线保存复用，对话链路毫秒级流转</p>
+      </div>
+      <div class="pipeline">
+        <div class="step-card">
+          <div class="step-num">STEP 01</div>
+          <h4>人脸跟踪与 3D 重建</h4>
+          <p>FlameTracking 完成人脸抠图与 3D 关键点拟合，LAM-20K 单次前向推理生成 3D 高斯点云，Blender 绑定 ARKit 骨骼打包为 `.zip`。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 02</div>
+          <h4>声纹注册与语音识别</h4>
+          <p>SenseVoiceSmall 自动转写 5~10 秒声纹样本及每轮用户语音，本地 GPU 推理仅需 ~0.2 秒。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 03</div>
+          <h4>温暖对话与声音克隆</h4>
+          <p>DeepSeek 结合家庭记忆生成口语回复（~0.7s），F5-TTS 零样本合成亲人原声波形（~2.0s）。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 04</div>
+          <h4>30FPS 口型与 WebGL 渲染</h4>
+          <p>基于语音频谱能量生成同步 ARKit 52 表情帧，浏览器端实时驱动 3D 高斯头像开口对话。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vision" style="background: rgba(15, 23, 42, 0.45); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="sec-head">
+        <h2>从网页 Demo 走向 Pico / Apple Vision Pro</h2>
+        <p>为什么我们把“生成”与“渲染”彻底解耦？</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">💾</div>
+          <h3>一次采集，永久留存</h3>
+          <p>在临终关怀窗口期只需手机拍 1 张照 + 录 30 秒语音，云端生成约 7MB 的标准 3DGS + ARKit 资产包即可长期保存。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🥽</div>
+          <h3>无缝迁移空间计算头显</h3>
+          <p>同一份 `.zip` 资产可直接导入 Unity（Pico OpenXR / Apple Vision Pro PolySpatial）配合空间音频实现 1:1 沉浸陪伴。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>克制、安全与知情同意</h3>
+          <p>所有肖像与声音数据私有化部署；交互定位为“立体纪念相册与亲情陪伴窗”，兼顾情感抚慰与心理安全边界。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="container">
+      <div class="sec-head">
+        <h2>快速启动</h2>
+        <p>配置 DeepSeek API Key 与模型路径，一条命令即可在本地或远程 GPU 服务器启动</p>
+      </div>
+      <pre><code># 1. 配置环境变量
+export DEEPSEEK_API_KEY="your_deepseek_api_key"
+export LAM_ROOT="/path/to/LAM"
+export BLENDER_PATH="/path/to/blender-4.0.2-linux-x64/blender"
+export SENSEVOICE_DIR="/path/to/models/SenseVoiceSmall"
+export F5_CKPT="/path/to/models/F5-TTS/F5TTS_v1_Base/model_1250000.safetensors"
+export F5_VOCAB="/path/to/models/F5-TTS/F5TTS_v1_Base/vocab.txt"
+
+# 2. 启动后端服务
+python webapp/backend.py
+
+# 3. 若部署在远程 GPU 服务器，本地映射端口后访问 http://localhost:8000
+ssh -N -L 8000:127.0.0.1:8000 user@your-gpu-server</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>EchoSoul 3D Avatar（念影 3D） · 基于 LAM / SenseVoice / F5-TTS / DeepSeek 构建</p>
+      <p style="margin-top: 6px; font-size: 12px;">请务必在获得本人及家属知情同意的前提下使用肖像与声音克隆功能。</p>
+    </div>
+  </footer>
+</body>
+</html>

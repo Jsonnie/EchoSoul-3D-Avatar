@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+openai
+soundfile
+librosa
+pillow
+numpy==1.23.0
+modelscope
+funasr
+f5-tts
+patool

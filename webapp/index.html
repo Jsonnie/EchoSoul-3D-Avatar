@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三维立体头像 &amp; 实时语音陪伴 Demo</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --success: #34d399;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      height: 54px;
+      padding: 0 20px;
+      background: rgba(17, 24, 39, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .brand span.tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .status-bar {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+      background: var(--warn);
+    }
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--danger); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      overflow: hidden;
+    }
+
+    /* Left control column */
+    .left-panel {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .upload-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .preview-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #fff;
+      background: #334155;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); }
+    .btn-success { background: linear-gradient(135deg, #059669, #0d9488); }
+    .btn-danger { background: #dc2626; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .full { width: 100%; }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 68px;
+    }
+    .chat-log {
+      flex: 1;
+      min-height: 160px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .msg {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 92%;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .msg .meta {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Right 3D Stage */
+    .right-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090e1a 75%);
+      overflow: hidden;
+    }
+    #avatarContainer {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+    }
+    #avatarContainer.dragging { cursor: grabbing; }
+    #avatarContainer canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    .empty-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      pointer-events: none;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+    }
+    .empty-stage .icon { font-size: 48px; opacity: 0.7; }
+
+    .stage-pill {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage-hint {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .talk-bar {
+      flex-shrink: 0;
+      position: relative;
+      padding: 14px 20px;
+      background: rgba(17, 24, 39, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+    }
+    .talk-bar input[type="text"] {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .talk-bar input[type="text"]:focus { border-color: var(--accent); }
+    .mic-btn {
+      min-width: 175px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .vad-meter {
+      width: 48px;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .vad-meter.active { display: block; }
+    .vad-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      transition: width 0.06s linear;
+    }
+    .recording-pulse {
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+    audio { width: 100%; height: 32px; margin-top: 8px; }
+
+    /* Camera Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: 440px;
+      max-width: 92vw;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+    .camera-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .face-guide {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 56%;
+      height: 70%;
+      transform: translate(-50%, -52%);
+      border: 2px dashed rgba(56, 189, 248, 0.75);
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>三维立体亲情陪伴头像</span>
+      <span class="tag">LAM 3DGS + F5-TTS 声音克隆 + DeepSeek</span>
+    </div>
+    <div class="status-bar">
+      <span><i id="dotLam" class="dot"></i>3D头像引擎</span>
+      <span><i id="dotAsr" class="dot"></i>语音识别</span>
+      <span><i id="dotTts" class="dot"></i>声音克隆</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column -->
+    <section class="left-panel">
+      <!-- Step 1: Photo Upload -->
+      <div class="card">
+        <div class="card-title">
+          <span>① 上传照片 → 生成 3D 立体头像</span>
+          <span id="genTimer" style="color: var(--muted); font-weight: 400;"></span>
+        </div>
+        <div class="upload-row">
+          <div class="preview-box" id="photoPreview">未选择照片</div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
+            <input type="file" id="photoInput" accept="image/*" style="display: none;" />
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-sm" style="flex: 1;" onclick="document.getElementById('photoInput').click()">📁 选照片</button>
+              <button class="btn btn-sm" style="flex: 1; background: #0369a1;" id="openCamBtn">📷 摄像头拍照</button>
+            </div>
+            <button class="btn btn-primary btn-sm" id="genBtn" disabled>生成 3D 立体头像</button>
+          </div>
+        </div>
+        <div class="hint" id="genHint">支持 JPG/PNG，建议光线均匀、正面清晰人像，生成约需 10~20 秒。</div>
+      </div>
+
+      <!-- Step 2: Voice Cloning -->
+      <div class="card">
+        <div class="card-title">
+          <span>② 现场录一段话 → 克隆声音</span>
+          <span id="voiceState" style="color: var(--warn); font-weight: 400;">未录入</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-success full" id="enrollRecBtn">🎙️ 开始录音（说 5~10 秒）</button>
+        </div>
+        <div class="hint" id="enrollHint">对着麦克风自然说一两句话（例如：“你好，今天天气真不错，最近身体怎么样？”），再点一次停止即可完成克隆。</div>
+        <audio id="refAudioPlayer" controls style="display: none;"></audio>
+      </div>
+
+      <!-- Step 3: Persona -->
+      <div class="card">
+        <div class="card-title"><span>③ 角色人设与记忆（可随时修改）</span></div>
+        <textarea id="personaInput">你是用户的亲人兼温暖陪伴者，说话自然、亲切、口语化、有生活气息。每次回复控制在1到3句话以内，不要使用表情符号、括号动作描写或Markdown格式。</textarea>
+      </div>
+
+      <!-- Chat History -->
+      <div class="card" style="display: flex; flex-direction: column; flex: 1;">
+        <div class="card-title">
+          <span>对话记录</span>
+          <button class="btn btn-sm" id="resetChatBtn" style="padding: 3px 8px; font-size: 11px;">清空</button>
+        </div>
+        <div class="chat-log" id="chatLog">
+          <div class="msg bot">你好！请先在上方上传一张照片并录一段声音，然后就可以在右侧直接和我语音聊天啦。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right 3D Stage -->
+    <section class="right-stage">
+      <div class="stage-pill">
+        <i id="stageDot" class="dot ok"></i>
+        <span id="stageStatus">等待生成 3D 头像</span>
+      </div>
+      <div class="stage-hint">左键拖动 360° 旋转 · 滚轮缩放 · 双击复位视角</div>
+
+      <div id="avatarContainer"></div>
+      <div class="empty-stage" id="emptyStage">
+        <div class="icon">🧑‍🤝‍🧑</div>
+        <div style="font-size: 16px; color: var(--text);">右侧 3D 立体头像舞台</div>
+        <div style="font-size: 13px; max-width: 360px;">在左侧上传一张照片后，这里会实时渲染出可 360° 旋转、会眨眼、能用你克隆声音开口说话的三维高斯头像。</div>
+      </div>
+
+      <div class="talk-bar">
+        <button class="btn btn-primary mic-btn" id="chatMicBtn">🎙️ 开启自然语音对话</button>
+        <div class="vad-meter" id="vadMeter" title="实时麦克风音量"><div class="vad-bar" id="vadBar"></div></div>
+        <input type="text" id="chatTextInput" placeholder="开启上方按钮可直接张嘴自然聊天（说完自动回复），也可在此打字..." />
+        <button class="btn btn-success" id="chatSendBtn">发送</button>
+      </div>
+    </section>
+  </main>
+
+  <audio id="replyAudioPlayer" style="display: none;"></audio>
+
+  <!-- Camera Capture Modal -->
+  <div class="modal-backdrop" id="camModal">
+    <div class="modal-card">
+      <div class="card-title" style="margin-bottom: 0;">
+        <span>📷 摄像头现场拍照</span>
+        <span style="font-size: 11.5px; color: var(--muted); font-weight: 400;">请将面部对准虚线框、保持光线均匀</span>
+      </div>
+      <div class="camera-stage">
+        <video id="camVideo" autoplay playsinline muted></video>
+        <div class="face-guide"></div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn" style="flex: 1;" id="camCancelBtn">取消</button>
+        <button class="btn btn-primary" style="flex: 2;" id="camSnapBtn">📸 拍下这张</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="camCanvas" style="display: none;"></canvas>
+
+  <script type="module">
+    import * as GaussianSplats3D from 'https://esm.sh/gaussian-splat-renderer-for-lam';
+
+    // Global animation state driven by audio playback
+    let rendererInstance = null;
+    let currentChatState = 'Idle';
+    let currentFrames = [];
+    let currentFps = 30;
+    let isSpeaking = false;
+
+    const replyAudio = document.getElementById('replyAudioPlayer');
+
+    function getIdleExpression() {
+      const t = performance.now() / 1000.0;
+      const blinkCycle = t % 3.8;
+      let blink = 0;
+      if (blinkCycle >= 3.6 && blinkCycle <= 3.78) {
+        blink = Math.sin(((blinkCycle - 3.6) / 0.18) * Math.PI);
+      }
+      return {
+        eyeBlinkLeft: blink,
+        eyeBlinkRight: blink,
+        mouthSmileLeft: 0.12 + 0.03 * Math.sin(t * 0.8),
+        mouthSmileRight: 0.12 + 0.03 * Math.sin(t * 0.8),
+        jawOpen: 0.01,
+      };
+    }
+
+    function getCurrentExpression() {
+      if (isSpeaking && currentFrames.length > 0 && !replyAudio.paused) {
+        const idx = Math.min(
+          currentFrames.length - 1,
+          Math.max(0, Math.floor(replyAudio.currentTime * currentFps))
+        );
+        return currentFrames[idx];
+      }
+      return getIdleExpression();
+    }
+
+    // Custom 360-degree Orbit & Zoom camera controller (since LAM renderer disables built-in OrbitControls)
+    let orbitState = {
+      active: false,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      theta: 0,
+      phi: Math.PI / 2,
+      radius: 1.0,
+      targetY: 0.0,
+      initTheta: 0,
+      initPhi: Math.PI / 2,
+      initRadius: 1.0,
+    };
+
+    function applyOrbitCamera() {
+      const cam = rendererInstance?.viewer?.camera;
+      if (!cam) return;
+      const r = orbitState.radius;
+      const sinPhi = Math.sin(orbitState.phi);
+      cam.position.set(
+        r * sinPhi * Math.sin(orbitState.theta),
+        orbitState.targetY + r * Math.cos(orbitState.phi),
+        r * sinPhi * Math.cos(orbitState.theta)
+      );
+      cam.lookAt(0, orbitState.targetY, 0);
+      cam.updateProjectionMatrix();
+    }
+
+    function initOrbitFromCamera() {
+      const cam = rendererInstance?.viewer?.camera;
+      if (!cam) return;
+      const x = cam.position.x || 0;
+      const y = cam.position.y || 0;
+      const z = cam.position.z || 1.0;
+      orbitState.targetY = y;
+      const dx = x, dy = 0, dz = z;
+      const r = Math.max(0.3, Math.sqrt(dx * dx + dy * dy + dz * dz));
+      orbitState.radius = r;
+      orbitState.theta = Math.atan2(dx, dz);
+      orbitState.phi = Math.PI / 2;
+      orbitState.initRadius = r;
+      orbitState.initTheta = orbitState.theta;
+      orbitState.initPhi = orbitState.phi;
+      orbitState.active = true;
+    }
+
+    const avatarEl = document.getElementById('avatarContainer');
+    avatarEl.addEventListener('pointerdown', (e) => {
+      if (!orbitState.active || e.button !== 0) return;
+      orbitState.dragging = true;
+      orbitState.lastX = e.clientX;
+      orbitState.lastY = e.clientY;
+      avatarEl.classList.add('dragging');
+      avatarEl.setPointerCapture(e.pointerId);
+    });
+    avatarEl.addEventListener('pointermove', (e) => {
+      if (!orbitState.dragging) return;
+      const dx = e.clientX - orbitState.lastX;
+      const dy = e.clientY - orbitState.lastY;
+      orbitState.lastX = e.clientX;
+      orbitState.lastY = e.clientY;
+      orbitState.theta -= dx * 0.008;
+      orbitState.phi = Math.max(0.35, Math.min(Math.PI - 0.35, orbitState.phi - dy * 0.006));
+      applyOrbitCamera();
+    });
+    const endDrag = () => {
+      orbitState.dragging = false;
+      avatarEl.classList.remove('dragging');
+    };
+    avatarEl.addEventListener('pointerup', endDrag);
+    avatarEl.addEventListener('pointercancel', endDrag);
+    avatarEl.addEventListener('wheel', (e) => {
+      if (!orbitState.active) return;
+      e.preventDefault();
+      orbitState.radius = Math.max(0.45, Math.min(3.5, orbitState.radius * (1 + e.deltaY * 0.001)));
+      applyOrbitCamera();
+    }, { passive: false });
+    avatarEl.addEventListener('dblclick', () => {
+      if (!orbitState.active) return;
+      orbitState.theta = orbitState.initTheta;
+      orbitState.phi = orbitState.initPhi;
+      orbitState.radius = orbitState.initRadius;
+      applyOrbitCamera();
+    });
+
+    async function loadAvatarZip(zipUrl) {
+      const container = document.getElementById('avatarContainer');
+      const emptyStage = document.getElementById('emptyStage');
+      setStageStatus('正在加载 3D 高斯资产...', 'warn');
+
+      const RendererCls = GaussianSplats3D.GaussianSplatRenderer || GaussianSplats3D.default?.GaussianSplatRenderer;
+      if (rendererInstance && typeof rendererInstance.dispose === 'function') {
+        try { rendererInstance.dispose(); } catch {}
+      }
+      // Reset singleton so a newly generated avatar always loads fresh
+      if (RendererCls) {
+        RendererCls.instance = undefined;
+      }
+      container.innerHTML = '';
+      rendererInstance = null;
+
+      try {
+        const factory = RendererCls.getInstance || RendererCls.create;
+        const freshUrl = zipUrl + (zipUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+        rendererInstance = await factory.call(RendererCls, container, freshUrl, {
+          backgroundColor: '0x0b1120',
+          alpha: 1,
+          downloadProgress: (p) => {
+            setStageStatus(`下载 3D 模型中 ${Math.round(p * 100)}%`, 'warn');
+          },
+          loadProgress: (p) => {
+            if (p < 1) {
+              setStageStatus(`解析 3D 高斯场景中 ${Math.round(p * 100)}%`, 'warn');
+            } else {
+              emptyStage.style.display = 'none';
+              initOrbitFromCamera();
+              setStageStatus('3D 头像已就绪 · 待机中', 'ok');
+            }
+          },
+          getChatState: () => currentChatState,
+          getExpressionData: () => getCurrentExpression(),
+        });
+        if (!rendererInstance) {
+          throw new Error('渲染器返回空实例，请检查控制台日志');
+        }
+        emptyStage.style.display = 'none';
+        initOrbitFromCamera();
+        setStageStatus('3D 头像已就绪 · 待机中', 'ok');
+      } catch (err) {
+        console.error('3D renderer load error:', err);
+        setStageStatus('3D 渲染器加载失败：' + err.message, 'err');
+      }
+    }
+
+    function setStageStatus(text, type = 'ok') {
+      document.getElementById('stageStatus').textContent = text;
+      const dot = document.getElementById('stageDot');
+      dot.className = 'dot ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : '');
+    }
+
+    // Poll backend readiness
+    async function pollStatus() {
+      try {
+        const r = await fetch('/api/status');
+        const s = await r.json();
+        document.getElementById('dotLam').className = 'dot ' + (s.lam_ready ? 'ok' : s.lam_error ? 'err' : '');
+        document.getElementById('dotAsr').className = 'dot ' + (s.asr_ready ? 'ok' : s.asr_error ? 'err' : '');
+        document.getElementById('dotTts').className = 'dot ' + (s.tts_ready ? 'ok' : s.tts_error ? 'err' : '');
+        if (s.voice_enrolled) {
+          document.getElementById('voiceState').textContent = '已克隆';
+          document.getElementById('voiceState').style.color = 'var(--success)';
+        }
+        if (s.current_avatar_zip && !rendererInstance) {
+          loadAvatarZip(s.current_avatar_zip);
+        }
+        if (!s.lam_ready || !s.asr_ready || !s.tts_ready) {
+          setTimeout(pollStatus, 3000);
+        }
+      } catch {
+        setTimeout(pollStatus, 3000);
+      }
+    }
+    pollStatus();
+
+    // Step 1: Photo selection & LAM 3D generation
+    let selectedPhotoFile = null;
+    const photoInput = document.getElementById('photoInput');
+    const genBtn = document.getElementById('genBtn');
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedPhotoFile = file;
+      const url = URL.createObjectURL(file);
+      document.getElementById('photoPreview').innerHTML = `<img src="${url}" />`;
+      genBtn.disabled = false;
+    });
+
+    // Camera capture logic
+    let camStream = null;
+    const camModal = document.getElementById('camModal');
+    const camVideo = document.getElementById('camVideo');
+    const camCanvas = document.getElementById('camCanvas');
+
+    function closeCameraModal() {
+      camModal.classList.remove('open');
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      camVideo.srcObject = null;
+    }
+
+    document.getElementById('openCamBtn').addEventListener('click', async () => {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1024 }, height: { ideal: 1024 } },
+          audio: false,
+        });
+        camVideo.srcObject = camStream;
+        camModal.classList.add('open');
+      } catch (err) {
+        document.getElementById('genHint').textContent = '无法打开摄像头：' + err.message;
+      }
+    });
+
+    document.getElementById('camCancelBtn').addEventListener('click', closeCameraModal);
+    camModal.addEventListener('click', (e) => {
+      if (e.target === camModal) closeCameraModal();
+    });
+
+    document.getElementById('camSnapBtn').addEventListener('click', () => {
+      const vw = camVideo.videoWidth || 720;
+      const vh = camVideo.videoHeight || 720;
+      const side = Math.min(vw, vh);
+      const sx = (vw - side) / 2;
+      const sy = (vh - side) / 2;
+      camCanvas.width = side;
+      camCanvas.height = side;
+      const ctx = camCanvas.getContext('2d');
+      // Mirror horizontally to match preview
+      ctx.translate(side, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(camVideo, sx, sy, side, side, 0, 0, side, side);
+
+      camCanvas.toBlob((blob) => {
+        if (!blob) return;
+        selectedPhotoFile = new File([blob], 'camera_capture.jpg', { type: 'image/jpeg' });
+        const url = URL.createObjectURL(blob);
+        document.getElementById('photoPreview').innerHTML = `<img src="${url}" />`;
+        genBtn.disabled = false;
+        document.getElementById('genHint').textContent = '已拍下照片！点击下方“生成 3D 立体头像”即可开始重建。';
+        closeCameraModal();
+      }, 'image/jpeg', 0.95);
+    });
+
+    genBtn.addEventListener('click', async () => {
+      if (!selectedPhotoFile) return;
+      genBtn.disabled = true;
+      const hint = document.getElementById('genHint');
+      const timerEl = document.getElementById('genTimer');
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        timerEl.textContent = `${((Date.now() - t0) / 1000).toFixed(1)}s`;
+      }, 200);
+      hint.textContent = '正在用 LAM 重建 3D 高斯头像并绑定骨骼...';
+      setStageStatus('正在从照片生成 3D 立体头像...', 'warn');
+
+      try {
+        const fd = new FormData();
+        fd.append('photo', selectedPhotoFile);
+        const r = await fetch('/api/generate_avatar', { method: 'POST', body: fd });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || '生成失败');
+        hint.textContent = `生成成功！耗时 ${data.elapsed_sec} 秒，已加载到右侧 3D 舞台。`;
+        await loadAvatarZip(data.zip_url);
+      } catch (err) {
+        hint.textContent = '生成失败：' + err.message;
+        setStageStatus('生成失败', 'err');
+      } finally {
+        clearInterval(iv);
+        genBtn.disabled = false;
+      }
+    });
+
+    // Helper for MediaRecorder
+    async function startRecording() {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.start();
+      return {
+        stop: () => new Promise((resolve) => {
+          recorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            resolve(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }));
+          };
+          recorder.stop();
+        })
+      };
+    }
+
+    // Step 2: Voice enrollment recording
+    let enrollRecorder = null;
+    const enrollBtn = document.getElementById('enrollRecBtn');
+    enrollBtn.addEventListener('click', async () => {
+      const hint = document.getElementById('enrollHint');
+      const stateEl = document.getElementById('voiceState');
+      if (!enrollRecorder) {
+        try {
+          enrollRecorder = await startRecording();
+          enrollBtn.textContent = '⏹️ 停止录音并克隆声音';
+          enrollBtn.className = 'btn btn-danger full recording-pulse';
+          hint.textContent = '正在录音中... 请自然说 5~10 秒，然后点击停止。';
+        } catch (err) {
+          hint.textContent = '无法打开麦克风：' + err.message;
+        }
+      } else {
+        const blob = await enrollRecorder.stop();
+        enrollRecorder = null;
+        enrollBtn.textContent = '⏳ 正在识别并保存声音样本...';
+        enrollBtn.className = 'btn full';
+        enrollBtn.disabled = true;
+
+        try {
+          const fd = new FormData();
+          fd.append('audio', blob, 'enroll.webm');
+          const r = await fetch('/api/set_voice', { method: 'POST', body: fd });
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.detail || '录入失败');
+          stateEl.textContent = `已克隆 (${data.duration_sec}s)`;
+          stateEl.style.color = 'var(--success)';
+          hint.textContent = `声音已克隆！识别参考文本：“${data.ref_text || '(自动提取)'}”`;
+          const player = document.getElementById('refAudioPlayer');
+          player.src = data.audio_url;
+          player.style.display = 'block';
+        } catch (err) {
+          hint.textContent = '录入失败：' + err.message;
+        } finally {
+          enrollBtn.textContent = '🎙️ 重新录制声音样本';
+          enrollBtn.className = 'btn btn-success full';
+          enrollBtn.disabled = false;
+        }
+      }
+    });
+
+    // Chat helpers
+    function appendMsg(role, text, meta = '') {
+      const log = document.getElementById('chatLog');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.innerHTML = `<div>${text.replace(/</g, '&lt;')}</div>` + (meta ? `<div class="meta">${meta}</div>` : '');
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendChat({ audioBlob = null, text = null }) {
+      const persona = document.getElementById('personaInput').value;
+      const fd = new FormData();
+      fd.append('persona', persona);
+      if (audioBlob) fd.append('audio', audioBlob, 'chat.webm');
+      if (text) fd.append('text', text);
+
+      currentChatState = 'Thinking';
+      setStageStatus('正在思考并用你的声音合成回复...', 'warn');
+
+      try {
+        const r = await fetch('/api/chat', { method: 'POST', body: fd });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || '对话失败');
+
+        appendMsg('user', data.user_text);
+        const t = data.timings;
+        appendMsg('bot', data.reply_text, `ASR ${t.asr}s · LLM ${t.llm}s · 声音克隆 ${t.tts}s`);
+
+        currentFrames = data.frames || [];
+        currentFps = data.fps || 30;
+        replyAudio.src = data.audio_url;
+
+        replyAudio.onplay = () => {
+          isSpeaking = true;
+          currentChatState = 'Responding';
+          setStageStatus('正在说话中...', 'ok');
+        };
+        await new Promise((resolve) => {
+          replyAudio.onended = () => {
+            isSpeaking = false;
+            currentChatState = autoChatActive ? 'Listening' : 'Idle';
+            setStageStatus(autoChatActive ? '自然对话中 · 请直接开口说话' : '3D 头像已就绪 · 待机中', 'ok');
+            resolve();
+          };
+          replyAudio.onerror = () => {
+            isSpeaking = false;
+            currentChatState = 'Idle';
+            resolve();
+          };
+          replyAudio.play().catch(() => {
+            isSpeaking = false;
+            resolve();
+          });
+        });
+      } catch (err) {
+        currentChatState = autoChatActive ? 'Listening' : 'Idle';
+        setStageStatus('对话出错：' + err.message, 'err');
+        appendMsg('bot', '⚠️ ' + err.message);
+      }
+    }
+
+    // Hands-free automatic VAD voice conversation
+    let autoChatActive = false;
+    let vadStream = null;
+    let vadAudioCtx = null;
+    let vadAnalyser = null;
+    let vadRaf = null;
+    let vadBusy = false; // true while uploading/thinking/speaking
+    let vadRecorder = null;
+    let vadChunks = [];
+    let speechActive = false;
+    let speechStartMs = 0;
+    let lastVoiceMs = 0;
+
+    const SPEECH_THRESHOLD = 0.022;  // RMS threshold to detect speaking
+    const SILENCE_MS = 1150;         // Auto-send after 1.15s of silence
+    const MIN_SPEECH_MS = 450;       // Ignore brief clicks/coughs
+
+    const chatMicBtn = document.getElementById('chatMicBtn');
+    const vadMeter = document.getElementById('vadMeter');
+    const vadBar = document.getElementById('vadBar');
+
+    function stopAutoChat() {
+      autoChatActive = false;
+      speechActive = false;
+      vadBusy = false;
+      if (vadRaf) cancelAnimationFrame(vadRaf);
+      vadRaf = null;
+      if (vadRecorder && vadRecorder.state !== 'inactive') {
+        try { vadRecorder.stop(); } catch {}
+      }
+      vadRecorder = null;
+      if (vadStream) {
+        vadStream.getTracks().forEach((t) => t.stop());
+        vadStream = null;
+      }
+      if (vadAudioCtx) {
+        try { vadAudioCtx.close(); } catch {}
+        vadAudioCtx = null;
+      }
+      vadMeter.classList.remove('active');
+      vadBar.style.width = '0%';
+      chatMicBtn.textContent = '🎙️ 开启自然语音对话';
+      chatMicBtn.className = 'btn btn-primary mic-btn';
+      currentChatState = 'Idle';
+      setStageStatus('3D 头像已就绪 · 待机中', 'ok');
+    }
+
+    function vadLoop() {
+      if (!autoChatActive || !vadAnalyser) return;
+      const buf = new Float32Array(vadAnalyser.fftSize);
+      vadAnalyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      const pct = Math.min(100, Math.round((rms / 0.12) * 100));
+      vadBar.style.width = (vadBusy ? 0 : pct) + '%';
+
+      const now = performance.now();
+      if (!vadBusy && !isSpeaking) {
+        if (rms > SPEECH_THRESHOLD) {
+          lastVoiceMs = now;
+          if (!speechActive) {
+            speechActive = true;
+            speechStartMs = now;
+            vadChunks = [];
+            vadRecorder = new MediaRecorder(vadStream);
+            vadRecorder.ondataavailable = (e) => { if (e.data.size > 0) vadChunks.push(e.data); };
+            vadRecorder.start();
+            currentChatState = 'Listening';
+            setStageStatus('🎙️ 正在听你说话...（停顿即自动回复）', 'warn');
+          }
+        } else if (speechActive && (now - lastVoiceMs > SILENCE_MS)) {
+          speechActive = false;
+          const dur = now - speechStartMs;
+          const rec = vadRecorder;
+          vadRecorder = null;
+          if (rec && rec.state !== 'inactive') {
+            rec.onstop = async () => {
+              if (!autoChatActive) return;
+              if (dur < MIN_SPEECH_MS || vadChunks.length === 0) {
+                setStageStatus('自然对话中 · 请直接开口说话', 'ok');
+                return;
+              }
+              const blob = new Blob(vadChunks, { type: rec.mimeType || 'audio/webm' });
+              vadBusy = true;
+              await sendChat({ audioBlob: blob });
+              vadBusy = false;
+            };
+            rec.stop();
+          }
+        }
+      }
+      vadRaf = requestAnimationFrame(vadLoop);
+    }
+
+    chatMicBtn.addEventListener('click', async () => {
+      if (autoChatActive) {
+        stopAutoChat();
+        return;
+      }
+      try {
+        vadStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        vadAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = vadAudioCtx.createMediaStreamSource(vadStream);
+        vadAnalyser = vadAudioCtx.createAnalyser();
+        vadAnalyser.fftSize = 1024;
+        src.connect(vadAnalyser);
+
+        autoChatActive = true;
+        vadBusy = false;
+        speechActive = false;
+        vadMeter.classList.add('active');
+        chatMicBtn.textContent = '⏹️ 结束自然对话';
+        chatMicBtn.className = 'btn btn-danger mic-btn recording-pulse';
+        currentChatState = 'Listening';
+        setStageStatus('自然对话中 · 请直接开口说话', 'ok');
+        vadLoop();
+      } catch (err) {
+        setStageStatus('麦克风权限获取失败：' + err.message, 'err');
+      }
+    });
+
+    // Text chat fallback
+    const chatTextInput = document.getElementById('chatTextInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    async function handleTextSend() {
+      const text = chatTextInput.value.trim();
+      if (!text) return;
+      chatTextInput.value = '';
+      await sendChat({ text });
+    }
+    chatSendBtn.addEventListener('click', handleTextSend);
+    chatTextInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleTextSend();
+    });
+
+    document.getElementById('resetChatBtn').addEventListener('click', async () => {
+      await fetch('/api/reset_chat', { method: 'POST' });
+      document.getElementById('chatLog').innerHTML = '<div class="msg bot">对话已清空，随时可以重新开始聊天。</div>';
+    });
+  </script>
+</body>
+</html>

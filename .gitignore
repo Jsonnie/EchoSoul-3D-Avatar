@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+*.log
+webapp/data/*
+!webapp/data/.gitkeep
+models/
+LAM/
+software/
+deps/
